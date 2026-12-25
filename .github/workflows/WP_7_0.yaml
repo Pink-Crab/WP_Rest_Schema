@@ -1,4 +1,4 @@
-name: WP6.8 [PHP8.0-8.4] Tests
+name: WP7.0 [PHP8.2-8.4] Tests
 
 on:
   push:
@@ -11,7 +11,7 @@ jobs:
     strategy:
       matrix:
         operating-system: [ubuntu-latest]
-        php-versions: [ '8.0', '8.1', '8.2', '8.3', '8.4']
+        php-versions: ['8.2', '8.3', '8.4']
     runs-on: ${{ matrix.operating-system }}
     services:
       # Setup MYSQL
@@ -53,15 +53,19 @@ jobs:
         run: >
           rm -rf composer.lock
           && composer clearcache
-          && composer require php-stubs/wordpress-stubs:6.8.* --dev --no-update
-          && composer require roots/wordpress:6.8.* --dev --no-update
-          && composer require wp-phpunit/wp-phpunit:6.8.* --dev --no-update
+          && composer require php-stubs/wordpress-stubs:7.0.* --dev --no-update
+          && composer require roots/wordpress:7.0.* --dev --no-update
+          && composer require wp-phpunit/wp-phpunit:7.0.* --dev --no-update
           && composer update --no-cache
 
-      - name: Run Tests on Latest Version - WP6.8
+      - name: Run Tests on Latest Version - WP7.0
         env:
           environment_github: true
         run: composer all
 
-      - name: Codecov
-        run: bash <(curl -s https://codecov.io/bash) -t ${{ secrets.CODECOV_REST }}
+      - name: Upload coverage to Codecov
+        uses: codecov/codecov-action@v4
+        with:
+          token: ${{ secrets.CODECOV_REST }}
+          files: ./clover.xml
+          fail_ci_if_error: false
